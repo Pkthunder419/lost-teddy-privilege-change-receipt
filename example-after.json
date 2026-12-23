@@ -1,0 +1,32 @@
+{
+  "format": "privilege-receipt/1",
+  "pg_major": 17,
+  "roles": [
+    "visitor",
+    "member"
+  ],
+  "schemas": [
+    "app"
+  ],
+  "objects": [
+    {
+      "schema": "app",
+      "kind": "function",
+      "name": "example",
+      "signature": "integer",
+      "owner": "maintainer",
+      "privileged": true,
+      "search_path": null,
+      "grants": {
+        "visitor": {
+          "schema_usage": true,
+          "object_access": true
+        },
+        "member": {
+          "schema_usage": true,
+          "object_access": true
+        }
+      }
+    }
+  ]
+}

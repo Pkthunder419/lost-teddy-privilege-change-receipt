@@ -1,0 +1,42 @@
+name: Lost Teddy Privilege Change Receipt
+description: Compare scoped PostgreSQL effective privilege snapshots offline
+branding:
+  icon: shield
+  color: orange
+inputs:
+  before:
+    description: Before JSON manifest
+    required: true
+  after:
+    description: After JSON manifest
+    required: true
+  exceptions:
+    description: Optional approved expiring exception JSON file
+    required: false
+    default: ''
+  gate:
+    description: 'Gate new/changed findings; use all to also gate unchanged findings or none to report only'
+    required: false
+    default: delta
+runs:
+  using: composite
+  steps:
+    - name: Compare manifests (Linux)
+      shell: bash
+      env:
+        BEFORE: ${{ inputs.before }}
+        AFTER: ${{ inputs.after }}
+        EXCEPTIONS: ${{ inputs.exceptions }}
+        GATE: ${{ inputs.gate }}
+        RECEIPT_PATH: ${{ github.action_path }}/receipt.py
+      run: |
+        set -euo pipefail
+        args=()
+        case "$GATE" in
+          delta) args+=(--strict) ;;
+          all) args+=(--strict --all) ;;
+          none) ;;
+          *) echo "Invalid gate value" >&2; exit 2 ;;
+        esac
+        if [[ -n "$EXCEPTIONS" ]]; then args+=(--exceptions "$EXCEPTIONS"); fi
+        python3 -B "$RECEIPT_PATH" "${args[@]}" -- "$BEFORE" "$AFTER"
